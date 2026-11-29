@@ -1,20 +1,8 @@
 import Link from 'next/link';
 import './Footer.css';
-import { prisma } from '@/lib/prisma';
+import { getSettings } from '@/lib/publicData';
 import { Facebook, Send, Mail } from 'lucide-react';
 import InstagramIcon from './InstagramIcon';
-
-async function getSettings() {
-  try {
-    const settings = await prisma.globalSetting.findMany();
-    return settings.reduce((acc, curr) => {
-      acc[curr.key] = JSON.parse(curr.value);
-      return acc;
-    }, {});
-  } catch (err) {
-    return {};
-  }
-}
 
 export default async function Footer() {
   const settings = await getSettings();

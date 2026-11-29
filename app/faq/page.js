@@ -1,12 +1,11 @@
-import { prisma } from '@/lib/prisma';
+import { getFaqs } from '@/lib/publicData';
 import './faq.css';
 
-export const dynamic = 'force-dynamic';
+// ISR (issue #1): served from cache, regenerated at most hourly; admin edits revalidate.
+export const revalidate = 3600;
 
 export default async function FAQPage() {
-  const faqs = await prisma.fAQ.findMany({
-    orderBy: { sortOrder: 'asc' }
-  });
+  const faqs = await getFaqs();
 
   return (
     <div className="faq-page">

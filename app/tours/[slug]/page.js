@@ -1,44 +1,21 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { prisma } from '@/lib/prisma';
+import { getTourBySlug, getTourSlugs } from '@/lib/publicData';
 import { Clock, MapPin, CheckCircle, XCircle } from 'lucide-react';
 import './tour-detail.css';
 
-export const dynamic = 'force-dynamic';
+// ISR (issue #1): served from cache, regenerated at most hourly; admin edits revalidate.
+export const revalidate = 3600;
 
-async function getTour(slug) {
-  // Use findFirst with case-insensitive mode to be more robust
-  const tour = await prisma.tour.findFirst({
-    where: { 
-      slug: {
-        equals: slug.trim(),
-        mode: 'insensitive'
-      }
-    },
-    include: { photos: { orderBy: { sortOrder: 'asc' } } },
-  });
-  
-  if (!tour) return null;
-  
-  return {
-    ...tour,
-    highlights: JSON.parse(tour.highlights),
-    included: JSON.parse(tour.included),
-    excluded: JSON.parse(tour.excluded),
-  };
+// Prerender known tours when the DB is reachable at build; others render on first visit.
+export async function generateStaticParams() {
+  return (await getTourSlugs()).map((slug) => ({ slug }));
 }
 
 export async function generateMetadata({ params }) {
   const { slug } = await params;
-  const tour = await prisma.tour.findFirst({ 
-    where: { 
-      slug: {
-        equals: slug.trim(),
-        mode: 'insensitive'
-      }
-    } 
-  });
+  const tour = await getTourBySlug(slug);
   if (!tour) return { title: 'Tour Not Found' };
   
   return {
@@ -49,7 +26,7 @@ export async function generateMetadata({ params }) {
 
 export default async function TourDetail({ params }) {
   const { slug } = await params;
-  const tour = await getTour(slug);
+  const tour = await getTourBySlug(slug);
   
   if (!tour) {
     notFound();

@@ -3,6 +3,7 @@ import "./globals.css";
 import Header from "./components/Header";
 import Footer from "./components/Footer";
 import ContactButtons from "./components/ContactButtons";
+import { Analytics } from "@vercel/analytics/next";
 
 const inter = Inter({ subsets: ["latin"], variable: "--font-inter" });
 const playfair = Playfair_Display({ subsets: ["latin"], variable: "--font-playfair" });
@@ -44,6 +45,7 @@ export default function RootLayout({ children }) {
         <main>{children}</main>
         <Footer />
         <ContactButtons />
+        <Analytics />
       </body>
     </html>
   );

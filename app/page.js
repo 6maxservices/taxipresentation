@@ -1,38 +1,14 @@
 import Image from 'next/image';
 import Link from 'next/link';
-import { prisma } from '@/lib/prisma';
+import { getFeaturedTours, getSettings, DEFAULT_MOSAIC } from '@/lib/publicData';
 import './page.css';
 
-export const dynamic = 'force-dynamic';
-
-async function getFeaturedTours() {
-  return await prisma.tour.findMany({
-    where: { isActive: true },
-    include: { photos: true },
-    take: 3,
-  });
-}
+// ISR (issue #1): served from cache, regenerated at most hourly; admin edits revalidate.
+export const revalidate = 3600;
 
 async function getMosaicPhotos() {
-  try {
-    const setting = await prisma.globalSetting.findUnique({
-      where: { key: 'homepage_mosaic' }
-    });
-    if (setting) {
-      return JSON.parse(setting.value);
-    }
-  } catch (err) {
-    console.error('Failed to fetch mosaic settings:', err);
-  }
-  
-  // Fallback to defaults
-  return [
-    "/photos/7de10596-bd1c-42bf-9e88-a76f4cbc4389.jpg",
-    "/photos/0b55f0ee-dce1-4e33-a9b3-39e6f9e1dbee.jpg",
-    "/photos/6fd01cac-9d39-4a2a-b256-d6d9dce77acc.jpg",
-    "/photos/1ea2cb4d-feb7-4581-a516-b9dcdd423211.jpg",
-    "/photos/4c8caf05-1ae7-48d4-9ced-287b6f63df53.jpg"
-  ];
+  const mosaic = (await getSettings()).homepage_mosaic;
+  return Array.isArray(mosaic) && mosaic.length > 0 ? mosaic : DEFAULT_MOSAIC;
 }
 
 export default async function Home() {

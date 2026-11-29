@@ -20,7 +20,7 @@ export async function saveTransfer(data) {
 
     revalidatePath('/admin/transfers');
     revalidatePath('/transfers');
-    revalidatePath('/');
+    revalidatePath('/', 'layout'); // whole public site + its cached data (issue #1)
     
     return { success: true };
   } catch (error) {
@@ -38,7 +38,7 @@ export async function toggleTransferActive(transferId, currentStatus) {
     
     revalidatePath('/admin/transfers');
     revalidatePath('/transfers');
-    revalidatePath('/');
+    revalidatePath('/', 'layout'); // whole public site + its cached data (issue #1)
     
     return { success: true };
   } catch (error) {
@@ -53,7 +53,7 @@ export async function deleteTransfer(id) {
     
     revalidatePath('/admin/transfers');
     revalidatePath('/transfers');
-    revalidatePath('/');
+    revalidatePath('/', 'layout'); // whole public site + its cached data (issue #1)
     
     return { success: true };
   } catch (error) {

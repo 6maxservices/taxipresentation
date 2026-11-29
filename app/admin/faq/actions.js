@@ -22,6 +22,7 @@ export async function saveFAQ(data) {
         });
 
     revalidatePath('/faq');
+    revalidatePath('/', 'layout'); // whole public site + its cached data (issue #1)
     revalidatePath('/admin/faq');
     return { success: true, faq };
   } catch (err) {
@@ -34,6 +35,7 @@ export async function deleteFAQ(id) {
   try {
     await prisma.fAQ.delete({ where: { id } });
     revalidatePath('/faq');
+    revalidatePath('/', 'layout'); // whole public site + its cached data (issue #1)
     revalidatePath('/admin/faq');
     return { success: true };
   } catch (err) {
