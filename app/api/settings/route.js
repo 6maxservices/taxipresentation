@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { getServerSession } from 'next-auth';
+import { revalidatePath } from 'next/cache';
 
 export const dynamic = 'force-dynamic';
 
@@ -33,6 +34,9 @@ export async function POST(req) {
       update: { value: JSON.stringify(value) },
       create: { key, value: JSON.stringify(value) },
     });
+
+    // Settings feed the footer, contact buttons and homepage mosaic on every public page.
+    revalidatePath('/', 'layout'); // whole public site + its cached data (issue #1)
 
     return NextResponse.json({ success: true, setting });
   } catch (error) {

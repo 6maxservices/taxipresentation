@@ -12,7 +12,7 @@ export async function toggleTourActive(tourId, currentStatus) {
     // Revalidate tours pages
     revalidatePath('/admin/tours');
     revalidatePath('/tours');
-    revalidatePath('/');
+    revalidatePath('/', 'layout'); // whole public site + its cached data (issue #1)
     
     return { success: true };
   } catch (error) {
@@ -74,7 +74,7 @@ export async function saveTour(data) {
     revalidatePath('/admin/tours');
     revalidatePath('/tours');
     revalidatePath(`/tours/${payload.slug}`);
-    revalidatePath('/');
+    revalidatePath('/', 'layout'); // whole public site + its cached data (issue #1)
     
     return { success: true, id: result.id };
   } catch (error) {
@@ -91,7 +91,7 @@ export async function deleteTour(id) {
     
     revalidatePath('/admin/tours');
     revalidatePath('/tours');
-    revalidatePath('/');
+    revalidatePath('/', 'layout'); // whole public site + its cached data (issue #1)
     
     return { success: true };
   } catch (error) {

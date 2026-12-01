@@ -1,17 +1,10 @@
 import Image from 'next/image';
 import Link from 'next/link';
-import { prisma } from '@/lib/prisma';
+import { getActiveTours } from '@/lib/publicData';
 import './page.css';
 
-export const dynamic = 'force-dynamic';
-
-async function getTours() {
-  return await prisma.tour.findMany({
-    where: { isActive: true },
-    orderBy: { sortOrder: 'asc' },
-    include: { photos: true },
-  });
-}
+// ISR (issue #1): served from cache, regenerated at most hourly; admin edits revalidate.
+export const revalidate = 3600;
 
 export const metadata = {
   title: "Tours | Discover Greece with George",
@@ -19,7 +12,7 @@ export const metadata = {
 };
 
 export default async function ToursPage() {
-  const tours = await getTours();
+  const tours = await getActiveTours();
 
   return (
     <div className="tours-page page-container">

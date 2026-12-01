@@ -1,14 +1,10 @@
 import { MessageCircle, Phone, MessageSquare } from 'lucide-react';
 import './ContactButtons.css';
-import { prisma } from '@/lib/prisma';
+import { getSettings } from '@/lib/publicData';
 
 async function getContactSettings() {
-  try {
-    const setting = await prisma.globalSetting.findUnique({
-      where: { key: 'contact_info' }
-    });
-    if (setting) return JSON.parse(setting.value);
-  } catch (err) {}
+  const contact = (await getSettings()).contact_info;
+  if (contact) return contact;
   return {
     whatsapp: { value: '+30 694 446 6259', enabled: true },
     imessage: { value: '+30 694 446 6259', enabled: true },

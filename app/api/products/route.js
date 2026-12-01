@@ -1,46 +1,18 @@
 import { NextResponse } from 'next/server';
-import { prisma } from '@/lib/prisma';
+import { getProductOptions } from '@/lib/publicData';
 
 export const dynamic = 'force-dynamic';
 
+// The booking form calls this on every visit; the options come from the shared data cache
+// (issue #1) instead of the DB. Admin edits invalidate it via revalidatePath('/', 'layout').
 export async function GET(request) {
-  try {
-    const { searchParams } = new URL(request.url);
-    const type = searchParams.get('type');
-
-    if (type === 'DAY_TOUR') {
-      const data = await prisma.tour.findMany({
-        where: { isActive: true },
-        select: { id: true, title: true, slug: true },
-        orderBy: { sortOrder: 'asc' }
-      });
-      return NextResponse.json({ success: true, tours: data });
-    } else if (type === 'TRANSFER') {
-      const data = await prisma.transfer.findMany({
-        where: { isActive: true },
-        select: { id: true, title: true, slug: true },
-        orderBy: { sortOrder: 'asc' }
-      });
-      return NextResponse.json({ success: true, transfers: data });
-    }
-
-    // Default: fetch both
-    const [tours, transfers] = await Promise.all([
-      prisma.tour.findMany({
-        where: { isActive: true },
-        select: { id: true, title: true, slug: true },
-        orderBy: { sortOrder: 'asc' }
-      }),
-      prisma.transfer.findMany({
-        where: { isActive: true },
-        select: { id: true, title: true, slug: true },
-        orderBy: { sortOrder: 'asc' }
-      })
-    ]);
-
-    return NextResponse.json({ tours, transfers });
-  } catch (error) {
-    console.error('Failed to fetch products:', error);
+  const { searchParams } = new URL(request.url);
+  const type = searchParams.get('type');
+  const options = await getProductOptions();
+  if (!options) {
     return NextResponse.json({ error: 'Failed to fetch products' }, { status: 500 });
   }
+  if (type === 'DAY_TOUR') return NextResponse.json({ success: true, tours: options.tours });
+  if (type === 'TRANSFER') return NextResponse.json({ success: true, transfers: options.transfers });
+  return NextResponse.json(options);
 }

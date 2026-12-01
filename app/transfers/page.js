@@ -1,15 +1,9 @@
 import Link from 'next/link';
-import { prisma } from '@/lib/prisma';
+import { getActiveTransfers } from '@/lib/publicData';
 import './transfers.css';
 
-export const dynamic = 'force-dynamic';
-
-async function getTransfers() {
-  return await prisma.transfer.findMany({
-    where: { isActive: true },
-    orderBy: { sortOrder: 'asc' },
-  });
-}
+// ISR (issue #1): served from cache, regenerated at most hourly; admin edits revalidate.
+export const revalidate = 3600;
 
 export const metadata = {
   title: "Transfers | Discover Greece with George",
@@ -17,7 +11,7 @@ export const metadata = {
 };
 
 export default async function TransfersPage() {
-  const transfers = await getTransfers();
+  const transfers = await getActiveTransfers();
 
   return (
     <div className="transfers-page page-container">
